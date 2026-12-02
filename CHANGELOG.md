@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.1
+
+A skeleton low on the window shimmers as soon as it shows.
+
+**Fixed**
+
+- With `shimmerAlignment: .window`, each wave starts with the band at the leading edge of the first block it reaches, not at the window's corner. A skeleton in a sheet or halfway down a screen no longer waits for the band to cross the empty space above it.
+
+**Upgrading**
+
+No code changes needed.
+
 ## 1.6.0
 
 Sample data for skeletons now lives beside the model, not in each screen.

@@ -255,7 +255,8 @@ SkeletonTheme.current = SkeletonTheme(shimmerDuration: 2.0, shimmerMinRest: 0.4)
 
 By default each card or section sweeps on its own, a little after the one above it.
 `shimmerAlignment: .window` lines every skeleton on the screen up instead, so one band crosses cards,
-sections and separate skeletons as a single continuous stripe.
+sections and separate skeletons as a single continuous stripe. Each wave starts with the band at the
+first block it reaches, so a skeleton low on the screen shimmers as soon as it shows.
 
 ```swift
 SkeletonTheme.current = SkeletonTheme(shimmerAlignment: .window)

@@ -165,6 +165,64 @@ struct ShimmerAlignmentTests {
         #expect(after[0] > before[0])
     }
 
+    /// A skeleton low on the window shimmers at once: the wave opens with the band at the leading
+    /// edge of the first block it reaches, and every block keeps the one start.
+    @Test func aLowSkeletonStartsWhereTheBandReachesIt() throws {
+        try #require(!UIAccessibility.isReduceMotionEnabled)
+
+        let original = SkeletonTheme.current
+        SkeletonTheme.current = SkeletonTheme(shimmerAlignment: .window)
+        defer { SkeletonTheme.current = original }
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        let container = cards(count: 2)
+        place([container], in: window, top: 420)
+
+        let all = blocks(in: window)
+        let begins = try begins(in: window)
+        #expect(begins.count == all.count)
+        #expect(begins.allSatisfy { abs($0 - begins[0]) < 0.000_001 })
+
+        let start = try #require(all.first.map { SweepOrder.place(of: $0).start })
+        let lead = start - begins[0]
+        #expect(lead > 0.3)
+
+        let reaches = try all.map { block in
+            let sweep = try #require(block.activeSweep as? CAKeyframeAnimation)
+            let from = try #require(number(sweep.values?.first as Any))
+            let to = try #require(number(sweep.values?[1] as Any))
+            let pass = sweep.duration * (sweep.keyTimes?[1].doubleValue ?? 1)
+            return SkeletonView.sweepReach(
+                from: from,
+                to: to,
+                pass: pass,
+                bandWidth: max(window.bounds.width * 0.35, 80),
+                blockWidth: block.bounds.width,
+                isRightToLeft: false
+            )
+        }
+        #expect(abs((reaches.min() ?? 0) - lead) < 0.000_1)
+    }
+
+    /// The reach is the gap between the band and the block over the band's pace, in either
+    /// direction, and nothing for a band already over the block.
+    @Test func theReachIsTheGapOverThePace() {
+        let leftToRight = SkeletonView.sweepReach(
+            from: -300, to: 300, pass: 1.2, bandWidth: 100, blockWidth: 50, isRightToLeft: false
+        )
+        #expect(abs(leftToRight - 0.4) < 0.000_001)
+
+        let rightToLeft = SkeletonView.sweepReach(
+            from: 350, to: -250, pass: 1.2, bandWidth: 100, blockWidth: 50, isRightToLeft: true
+        )
+        #expect(abs(rightToLeft - 0.6) < 0.000_001)
+
+        let over = SkeletonView.sweepReach(
+            from: -50, to: 550, pass: 1.2, bandWidth: 100, blockWidth: 50, isRightToLeft: false
+        )
+        #expect(over == 0)
+    }
+
     // MARK: - Helpers
 
     private func cards(count: Int) -> SkeletonContainerView {
@@ -184,7 +242,7 @@ struct ShimmerAlignmentTests {
         return layout as! SkeletonContainerView
     }
 
-    private func place(_ views: [UIView], in window: UIWindow) {
+    private func place(_ views: [UIView], in window: UIWindow, top: CGFloat = 20) {
         for view in views { view.translatesAutoresizingMaskIntoConstraints = false }
         let stack = UIStackView(arrangedSubviews: views)
         stack.axis = .vertical
@@ -192,7 +250,7 @@ struct ShimmerAlignmentTests {
         stack.translatesAutoresizingMaskIntoConstraints = false
         window.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: window.topAnchor, constant: 20),
+            stack.topAnchor.constraint(equalTo: window.topAnchor, constant: top),
             stack.leadingAnchor.constraint(equalTo: window.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: window.trailingAnchor, constant: -20),
         ])

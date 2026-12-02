@@ -238,10 +238,25 @@ enum SweepOrder {
         }
         guard !sharesTheWindow else { return }
         clock.start = CACurrentMediaTime()
-        for block in clock.blocks.allObjects {
-            block.sweepPlace = nil
+        clock.lead = nil
+        // Every block reads the new start before any of them sets the new lead.
+        let blocks = clock.blocks.allObjects
+        for block in blocks { block.sweepPlace = nil }
+        for block in blocks { block.rephase() }
+    }
+
+    /// The lead of the wave `view` sweeps in, given the time the band takes to reach `view`. A block
+    /// the band reaches sooner than every other on the window shortens the lead, and the rest of the
+    /// window's blocks move with it so the stripe stays one line.
+    static func windowLead(of view: SkeletonView, reachedAfter time: TimeInterval) -> TimeInterval {
+        guard let clock = view.windowClock else { return 0 }
+        if let lead = clock.lead, lead <= time { return lead }
+        clock.lead = time
+        for block in clock.blocks.allObjects where block !== view {
             block.rephase()
         }
+        // A block rephased above can shorten the lead again, so read it back.
+        return clock.lead ?? time
     }
 
     private static func holdsSweepingBlock(_ view: UIView) -> Bool {
@@ -279,6 +294,9 @@ enum SweepOrder {
 final class WindowSweepClock {
     weak var window: UIWindow?
     var start: CFTimeInterval = CACurrentMediaTime()
+    /// How far into its pass the wave is at `start`: the time the band takes from the window's
+    /// edge to the first block it reaches, so no wave opens on a stretch with nothing to cross.
+    var lead: TimeInterval?
     let blocks = NSHashTable<SkeletonView>.weakObjects()
 }
 

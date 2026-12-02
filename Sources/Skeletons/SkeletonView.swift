@@ -209,6 +209,23 @@ public final class SkeletonView: UIView {
         return isRightToLeft ? (trailing, leading) : (leading, trailing)
     }
 
+    /// How long a band that starts its pass at `from` takes to reach a block `blockWidth` wide.
+    /// The band covers `bandWidth` points from its offset, and a band already over the block
+    /// takes no time.
+    static func sweepReach(
+        from: CGFloat,
+        to: CGFloat,
+        pass: TimeInterval,
+        bandWidth: CGFloat,
+        blockWidth: CGFloat,
+        isRightToLeft: Bool
+    ) -> TimeInterval {
+        let travel = abs(to - from)
+        guard travel > 0, pass > 0 else { return 0 }
+        let gap = isRightToLeft ? from - blockWidth : -(from + bandWidth)
+        return max(pass * TimeInterval(gap / travel), 0)
+    }
+
     /// Where a block sits on its line. `lineOriginY` is the top of the line: the block's component
     /// for `.component` alignment, and the window for `.window`, so one line crosses every block of
     /// a card, or of the screen. `reach` is how far across the stripe carries over `lineHeight`, and
@@ -308,6 +325,22 @@ public final class SkeletonView: UIView {
             isRightToLeft: theme.isRightToLeft()
         )
 
+        // A window-wide wave starts where the band reaches its first block, not at the window's
+        // corner, so a skeleton low on the window shimmers as soon as it shows.
+        let start = isWindowLine
+            ? place.start - SweepOrder.windowLead(
+                of: self,
+                reachedAfter: SkeletonView.sweepReach(
+                    from: travel.from,
+                    to: travel.to,
+                    pass: pass,
+                    bandWidth: bandWidth,
+                    blockWidth: bounds.width,
+                    isRightToLeft: theme.isRightToLeft()
+                )
+            )
+            : place.start
+
         highlight.frame = CGRect(x: 0, y: 0, width: bandWidth, height: bounds.height)
         layOutBand()
         highlight.add(
@@ -317,7 +350,7 @@ public final class SkeletonView: UIView {
                 pass: pass,
                 period: period,
                 offset: offset,
-                start: place.start
+                start: start
             ),
             forKey: Self.sweepKey
         )
