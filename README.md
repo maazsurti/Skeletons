@@ -123,6 +123,22 @@ Never pass the live view.
 
 The demo app runs this screen: sample posts skeletonized, then the real feed after a simulated fetch.
 
+### Sample data
+
+Give a model its samples once, beside the model, with `SkeletonSampling`. Screens then ask for
+`skeletonSamples(_:)` instead of building sample values inline. `SkeletonSample` supplies ids no real
+model uses and copy sized by word count.
+
+```swift
+extension OrderSummary: SkeletonSampling {
+    static func skeletonSample(_ index: Int) -> OrderSummary {
+        OrderSummary(id: SkeletonSample.id(index), title: SkeletonSample.text(words: 3))
+    }
+}
+
+let skeleton = OrderListView(orders: OrderSummary.skeletonSamples(3)).skeletonized()
+```
+
 ## What turns into a block
 
 ![One card as the app draws it on the left, and the same card skeletonized on the right: the name and copy become bars, the photo a block, and the button a bar at its height](Docs/Media/block-mapping.png)

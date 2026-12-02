@@ -50,6 +50,10 @@ let skeletonView = card.skeletonized(keeping: [card.heading, card.actionButton])
 `skeletonized()` takes the view into the skeleton, reparents it and alters it. Build a throwaway
 template and pass that; never pass the live view.
 
+Sample models come from a `SkeletonSampling` conformance kept beside the model, built with
+`SkeletonSample.id(_:scope:)` and `SkeletonSample.text(words:)`. Screens call
+`skeletonSamples(_:)`; they never build sample values inline.
+
 - Labels and buttons are fetched content as far as the walk knows: without a list they become blocks.
   Keep the screen's own copy — titles, headings, field labels, chips, action buttons — with
   `keeping:` or `.static`.

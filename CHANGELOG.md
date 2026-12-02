@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.6.0
+
+Sample data for skeletons now lives beside the model, not in each screen.
+
+**New**
+
+- `SkeletonSampling` gives a model its sample at an index; `skeletonSamples(_:)` returns as many as a skeleton needs.
+- `SkeletonSample.id(_:scope:)` returns an id no real model uses, and `SkeletonSample.text(words:)` returns copy sized by word count.
+
+```swift
+extension OrderSummary: SkeletonSampling {
+    static func skeletonSample(_ index: Int) -> OrderSummary {
+        OrderSummary(id: SkeletonSample.id(index), title: SkeletonSample.text(words: 3))
+    }
+}
+
+let skeleton = OrderListView(orders: OrderSummary.skeletonSamples(3)).skeletonized()
+```
+
+**Upgrading**
+
+No code changes needed.
+
 ## 1.5.0
 
 Skeletons can now share one shimmer line across a whole screen, and lean it at any angle.
