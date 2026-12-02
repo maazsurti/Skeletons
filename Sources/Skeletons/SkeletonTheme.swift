@@ -32,6 +32,10 @@ public struct SkeletonTheme {
     /// How the highlight lines up across the skeletons on a screen.
     public var shimmerAlignment: SkeletonShimmerAlignment
 
+    /// Where each pass of a `.window` wave starts. `.component` alignment always starts at the
+    /// component it sweeps.
+    public var shimmerOrigin: SkeletonShimmerOrigin
+
     /// The stripe's tangent: how much of its `shimmerAngle` it gains across for each point down.
     var shimmerTangent: CGFloat {
         tan(shimmerAngle * .pi / 180)
@@ -95,6 +99,7 @@ public struct SkeletonTheme {
         shimmerStagger: TimeInterval = 0.10,
         shimmerMinRest: TimeInterval = 0.25,
         shimmerAlignment: SkeletonShimmerAlignment = .component,
+        shimmerOrigin: SkeletonShimmerOrigin = .firstBlock,
         shimmerAngle: CGFloat = 20,
         loadingText: String = "Loading",
         isRightToLeft: @escaping () -> Bool = {
@@ -119,6 +124,7 @@ public struct SkeletonTheme {
         self.shimmerStagger = shimmerStagger
         self.shimmerMinRest = shimmerMinRest
         self.shimmerAlignment = shimmerAlignment
+        self.shimmerOrigin = shimmerOrigin
         self.angle = min(max(shimmerAngle, -Self.maxShimmerAngle), Self.maxShimmerAngle)
         self.loadingText = loadingText
         self.isRightToLeft = isRightToLeft
@@ -179,6 +185,18 @@ public enum SkeletonShimmerAlignment: Sendable {
     /// Every skeleton on the window crosses at once, on one line that runs across cards,
     /// sections and containers.
     case window
+}
+
+/// Where each pass of a window-wide wave starts.
+public enum SkeletonShimmerOrigin: Sendable {
+
+    /// At the leading edge of the first block the band reaches, so a skeleton low on the window
+    /// shimmers as soon as it shows.
+    case firstBlock
+
+    /// At the window's leading corner, so the band crosses any empty space above the skeleton
+    /// before it reaches a block.
+    case windowEdge
 }
 
 /// The soft shadow a skeleton card can draw, so a placeholder card reads as the raised card it

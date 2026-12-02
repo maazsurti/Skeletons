@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7.0
+
+Where a window-wide wave starts is a theme setting.
+
+**New**
+
+- `SkeletonTheme.shimmerOrigin` sets where each pass of a `.window` wave starts: `.firstBlock`, the default, at the first block the band reaches, or `.windowEdge` at the window's corner.
+
+```swift
+SkeletonTheme.current = SkeletonTheme(shimmerAlignment: .window, shimmerOrigin: .windowEdge)
+```
+
+**Upgrading**
+
+No code changes needed.
+
 ## 1.6.1
 
 A skeleton low on the window shimmers as soon as it shows.

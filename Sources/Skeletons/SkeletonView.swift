@@ -310,6 +310,7 @@ public final class SkeletonView: UIView {
             String(Double(offset)),
             String(Double(theme.shimmerAngle)),
             String(theme.isRightToLeft()),
+            String(describing: theme.shimmerOrigin),
         ].joined(separator: "|")
 
         guard force || signature != sweepSignature else { return }
@@ -325,9 +326,9 @@ public final class SkeletonView: UIView {
             isRightToLeft: theme.isRightToLeft()
         )
 
-        // A window-wide wave starts where the band reaches its first block, not at the window's
-        // corner, so a skeleton low on the window shimmers as soon as it shows.
-        let start = isWindowLine
+        // A window-wide wave starts where the band reaches its first block, unless the theme
+        // starts it at the window's corner.
+        let start = isWindowLine && theme.shimmerOrigin == .firstBlock
             ? place.start - SweepOrder.windowLead(
                 of: self,
                 reachedAfter: SkeletonView.sweepReach(

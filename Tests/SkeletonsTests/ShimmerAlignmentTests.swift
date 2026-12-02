@@ -204,6 +204,26 @@ struct ShimmerAlignmentTests {
         #expect(abs((reaches.min() ?? 0) - lead) < 0.000_1)
     }
 
+    /// `.windowEdge` keeps the wave on its clock: the band starts at the window's corner, however
+    /// low the skeleton sits.
+    @Test func theWindowEdgeOriginStartsAtTheCorner() throws {
+        try #require(!UIAccessibility.isReduceMotionEnabled)
+
+        let original = SkeletonTheme.current
+        SkeletonTheme.current = SkeletonTheme(shimmerAlignment: .window, shimmerOrigin: .windowEdge)
+        defer { SkeletonTheme.current = original }
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        let container = cards(count: 2)
+        place([container], in: window, top: 420)
+
+        let all = blocks(in: window)
+        let start = try #require(all.first.map { SweepOrder.place(of: $0).start })
+        let begins = try begins(in: window)
+        #expect(begins.count == all.count)
+        #expect(begins.allSatisfy { abs($0 - start) < 0.000_001 })
+    }
+
     /// The reach is the gap between the band and the block over the band's pace, in either
     /// direction, and nothing for a band already over the block.
     @Test func theReachIsTheGapOverThePace() {
