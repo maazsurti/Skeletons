@@ -31,17 +31,24 @@ public extension UIView {
         return self
     }
 
-    /// Skeletonizes this view. `cornerRadius` forces the radius of every block the walk draws in
-    /// this subtree, including text bars, field value lines and corners copied from real views.
-    /// Nil follows the theme and keeps a real view's own corners.
+    /// Skeletonizes this view. An override wins over the theme for this skeleton only; nil values
+    /// inherit it. `cornerRadius` is shorthand for `SkeletonOverrides(cornerRadius:)`; a named
+    /// override wins when both are given.
     func skeletonized(
         only: [UIView] = [],
         keeping: [UIView] = [],
         ignoring: [UIView] = [],
-        cornerRadius: CGFloat? = nil
+        cornerRadius: CGFloat? = nil,
+        overrides: SkeletonOverrides? = nil
     ) -> SkeletonContainerView {
+        var callOverrides = overrides ?? SkeletonOverrides()
+        if let cornerRadius, callOverrides.cornerRadius == nil {
+            callOverrides.cornerRadius = cornerRadius
+        }
+        let theme = SkeletonTheme.current.applying(callOverrides)
         let lists = Skeletonizer.Lists(
-            only: only, keeping: keeping, ignoring: ignoring, cornerRadius: cornerRadius
+            only: only, keeping: keeping, ignoring: ignoring,
+            theme: theme, override: callOverrides
         )
         return SkeletonContainerView(content: Skeletonizer.prepare(self, lists: lists, marking: true))
     }
@@ -50,13 +57,21 @@ public extension UIView {
 @MainActor
 public struct Skeletonized: SkeletonElement {
     private let make: () -> UIView
+    private let overrides: SkeletonOverrides
 
-    public init(_ make: @escaping () -> UIView) {
+    public init(_ make: @escaping () -> UIView, overrides: SkeletonOverrides? = nil) {
         self.make = make
+        self.overrides = overrides ?? SkeletonOverrides()
     }
 
     public func makeView() -> UIView {
-        let lists = Skeletonizer.Lists(only: [], keeping: [], ignoring: [])
+        let theme = SkeletonTheme.current.applying(overrides)
+        let original = SkeletonTheme.current
+        SkeletonTheme.current = theme
+        defer { SkeletonTheme.current = original }
+        let lists = Skeletonizer.Lists(
+            only: [], keeping: [], ignoring: [], theme: theme, override: overrides
+        )
         return Skeletonizer.prepare(make(), lists: lists, marking: false)
     }
 }
@@ -68,18 +83,26 @@ enum Skeletonizer {
         let only: [UIView]
         let keeping: [UIView]
         let ignoring: [UIView]
-        let cornerRadius: CGFloat?
+        let theme: SkeletonTheme
+        let override: SkeletonOverrides
 
-        init(only: [UIView], keeping: [UIView], ignoring: [UIView], cornerRadius: CGFloat? = nil) {
+        init(
+            only: [UIView],
+            keeping: [UIView],
+            ignoring: [UIView],
+            theme: SkeletonTheme? = nil,
+            override: SkeletonOverrides = SkeletonOverrides()
+        ) {
             self.only = only
             self.keeping = keeping
             self.ignoring = ignoring
-            self.cornerRadius = cornerRadius
+            self.theme = theme ?? SkeletonTheme.current
+            self.override = override
         }
     }
 
     private static func textRadius(for size: CGFloat, lists: Lists) -> CGFloat {
-        lists.cornerRadius ?? SkeletonTheme.current.textCornerRadius ?? size / 2
+        lists.theme.textCornerRadius ?? size / 2
     }
 
     static func prepare(_ root: UIView, lists: Lists, marking: Bool) -> UIView {
@@ -163,7 +186,7 @@ enum Skeletonizer {
                 text.textColor = .clear
                 shimmerValue(in: text, font: text.font, lists: lists)
             } else {
-                let size = text.font?.pointSize ?? SkeletonTheme.current.fieldTextFont.pointSize
+                let size = text.font?.pointSize ?? lists.theme.fieldTextFont.pointSize
                 collapse(text, lists: lists, textRadius: textRadius(for: size, lists: lists))
             }
             return
@@ -247,7 +270,9 @@ enum Skeletonizer {
         guard let host = label.superview else { return }
 
         let size = label.intrinsicContentSize
-        let block = SkeletonView(cornerRadius: textRadius(for: label.font.pointSize, lists: lists))
+        let block = SkeletonView(
+            cornerRadius: textRadius(for: label.font.pointSize, lists: lists), theme: lists.theme
+        )
         block.translatesAutoresizingMaskIntoConstraints = false
         host.insertSubview(block, aboveSubview: label)
 
@@ -280,10 +305,14 @@ enum Skeletonizer {
 
     private static func overlay(_ view: UIView, lists: Lists, textRadius: CGFloat? = nil) {
         let block: SkeletonView
-        if let radius = textRadius ?? lists.cornerRadius {
-            block = SkeletonView(cornerRadius: radius)
+        if let radius = textRadius ?? lists.override.cornerRadius {
+            block = SkeletonView(cornerRadius: radius, theme: lists.theme)
         } else {
-            block = SkeletonView(cornerRadius: view.layer.cornerRadius, corners: view.layer.maskedCorners)
+            block = SkeletonView(
+                cornerRadius: view.layer.cornerRadius,
+                corners: view.layer.maskedCorners,
+                theme: lists.theme
+            )
             block.cornerSource = view
         }
         guard let host = view.superview else { return }
@@ -298,9 +327,11 @@ enum Skeletonizer {
     }
 
     private static func shimmerValue(in field: UIView, font: UIFont?, lists: Lists) {
-        let theme = SkeletonTheme.current
+        let theme = lists.theme
         let height = theme.lineHeight(font?.pointSize ?? theme.fieldTextFont.pointSize)
-        let line = SkeletonView.line(height: height, radius: textRadius(for: height, lists: lists))
+        let line = SkeletonView.line(
+            height: height, radius: textRadius(for: height, lists: lists), theme: theme
+        )
         line.translatesAutoresizingMaskIntoConstraints = false
         field.addSubview(line)
         let width = line.widthAnchor.constraint(equalTo: field.widthAnchor, multiplier: 0.55)
@@ -330,7 +361,7 @@ enum Skeletonizer {
         guard let button = control as? UIButton, button.layer.cornerRadius == 0, !hasChrome(button) else {
             return nil
         }
-        let size = button.titleLabel?.font.pointSize ?? SkeletonTheme.current.fieldTextFont.pointSize
+        let size = button.titleLabel?.font.pointSize ?? lists.theme.fieldTextFont.pointSize
         return textRadius(for: size, lists: lists)
     }
 

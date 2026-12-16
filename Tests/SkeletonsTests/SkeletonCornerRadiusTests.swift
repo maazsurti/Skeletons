@@ -100,9 +100,79 @@ struct SkeletonCornerRadiusTests {
         #expect(view.bandWidth == 140)
 
         withTheme(SkeletonTheme(shimmerBandWidthFraction: 0.5, shimmerBandMinWidth: 100)) {
-            #expect(view.bandWidth == 200)
-            view.frame.size.width = 100
-            #expect(view.bandWidth == 100)
+            let themed = SkeletonView()
+            themed.frame = CGRect(x: 0, y: 0, width: 400, height: 20)
+            #expect(themed.bandWidth == 200)
+            themed.frame.size.width = 100
+            #expect(themed.bandWidth == 100)
         }
+    }
+    @Test func overridesReachTextBarsAndLayoutElements() throws {
+        let label = label()
+        let square = try #require(
+            fillRadius(of: label.skeletonized(
+                overrides: SkeletonOverrides(textCornerRadius: 0)
+            ))
+        )
+        #expect(square == 0)
+
+        let field = try #require(
+            allViews(in: Skeletonized {
+                SkeletonField().makeView()
+            }.makeView()).compactMap { $0 as? SkeletonFieldChrome }.first
+        )
+        #expect(field.resolvedRadius == 12)
+
+        let withOverride = Skeletonized(overrides: SkeletonOverrides(cardRadius: 4, fieldRadius: 3)) {
+            let card = SkeletonCard(background: .white) {
+                SkeletonLine(.body)
+            }
+            return UIStackView(arrangedSubviews: [card.makeView(), SkeletonField().makeView()])
+        }.makeView()
+        #expect(allViews(in: withOverride).contains { $0.layer.cornerRadius == 4 })
+        #expect(
+            allViews(in: withOverride)
+                .compactMap { $0 as? SkeletonFieldChrome }
+                .first?.resolvedRadius == 3
+        )
+    }
+
+    @Test func overridesReachShimmerBandWidth() throws {
+        let skeleton = label().skeletonized(
+            overrides: SkeletonOverrides(shimmerBandWidthFraction: 0.5, shimmerBandMinWidth: 100)
+        )
+        let block = try #require(blocks(in: skeleton).first)
+        block.frame = CGRect(x: 0, y: 0, width: 400, height: 20)
+        #expect(block.bandWidth == 200)
+        block.frame.size.width = 100
+        #expect(block.bandWidth == 100)
+    }
+
+    @Test func namedOverrideWinsOverGeneralOverride() throws {
+        try withTheme(SkeletonTheme(textCornerRadius: 0)) {
+            let radius = try #require(
+                fillRadius(of: label().skeletonized(
+                    overrides: SkeletonOverrides(cornerRadius: 8, textCornerRadius: 3)
+                ))
+            )
+            #expect(radius == 3)
+        }
+    }
+
+    @Test func applyingOverridesResolvesEveryField() {
+        let theme = SkeletonTheme().applying(SkeletonOverrides(
+            cornerRadius: 2, cardRadius: 4, fieldRadius: 6, textCornerRadius: 8,
+            shimmerBandWidthFraction: 0.5, shimmerBandMinWidth: 100
+        ))
+        #expect(theme.cornerRadius == 2)
+        #expect(theme.cardRadius == 4)
+        #expect(theme.fieldRadius == 6)
+        #expect(theme.textCornerRadius == 8)
+        #expect(theme.shimmerBandWidthFraction == 0.5)
+        #expect(theme.shimmerBandMinWidth == 100)
+    }
+
+    private func allViews(in view: UIView) -> [UIView] {
+        [view] + view.subviews.flatMap(allViews(in:))
     }
 }

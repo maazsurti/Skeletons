@@ -8,6 +8,9 @@ public final class SkeletonView: UIView {
 
     private let fill = UIView()
 
+    /// The theme this block was built with, so a call-site override shapes its shimmer too.
+    private let resolvedTheme: SkeletonTheme
+
     /// The band's container. It carries the sweep's x translation, so the stripe's rotation never
     /// meets the animation: one layer moves, the other is only ever tilted.
     private let highlight = CALayer()
@@ -59,9 +62,10 @@ public final class SkeletonView: UIView {
         width: CGFloat? = nil,
         widthFraction: CGFloat? = nil,
         radius: CGFloat? = nil,
-        corners: CACornerMask = .skeletonAllCorners
+        corners: CACornerMask = .skeletonAllCorners,
+        theme: SkeletonTheme? = nil
     ) -> SkeletonView {
-        let view = SkeletonView(cornerRadius: radius, corners: corners)
+        let view = SkeletonView(cornerRadius: radius, corners: corners, theme: theme)
         view.heightAnchor.constraint(equalToConstant: height).isActive = true
         if let width {
             view.setPreferredWidth(width)
@@ -94,11 +98,13 @@ public final class SkeletonView: UIView {
     /// `corners` names which corners round.
     public init(
         cornerRadius: CGFloat? = nil,
-        corners: CACornerMask = .skeletonAllCorners
+        corners: CACornerMask = .skeletonAllCorners,
+        theme: SkeletonTheme? = nil
     ) {
+        resolvedTheme = theme ?? SkeletonTheme.current
         super.init(frame: .zero)
 
-        let theme = SkeletonTheme.current
+        let theme = resolvedTheme
         isUserInteractionEnabled = false
         isAccessibilityElement = false
         accessibilityElementsHidden = true
@@ -406,8 +412,10 @@ public final class SkeletonView: UIView {
 
     var bandWidth: CGFloat {
         let windowWidth = window?.bounds.width ?? bounds.width
-        let theme = SkeletonTheme.current
-        return max(windowWidth * theme.shimmerBandWidthFraction, theme.shimmerBandMinWidth)
+        return max(
+            windowWidth * resolvedTheme.shimmerBandWidthFraction,
+            resolvedTheme.shimmerBandMinWidth
+        )
     }
 
     /// The stripe's own width, which is the band's thickness measured square to its slant. Keeping
