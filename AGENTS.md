@@ -104,9 +104,11 @@ Set `cornerRadius`, `cardRadius`, `fieldRadius` and `textCornerRadius` on one th
 skeleton in the app shares the app's corners. A nil `textCornerRadius` rounds a text bar to half
 its type size; zero makes it square.
 
-Pass `cornerRadius:` to `skeletonized(...)` when one screen needs a different radius. It
-overrides every block that walk draws, including corners copied from real views; nil keeps the
-theme and a real view's own corners. Hand-built elements keep their stated `.radius(_:)`.
+Pass `cornerRadius:` to `skeletonized(...)` when one screen needs a different radius, or
+`overrides: SkeletonOverrides(...)` to set the radius family and shimmer band width for one
+skeleton. Precedence runs override, theme, default: a named radius beats `cornerRadius`, and nil
+inherits the theme. Overrides reach every block that walk draws, including corners copied from
+real views. Hand-built elements keep their stated `.radius(_:)`.
 
 ## When a skeleton appears
 

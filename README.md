@@ -262,6 +262,16 @@ value lines, and corners copied from real views. Nil follows the theme. Hand-bui
 let skeleton = orderCard.skeletonized(cornerRadius: 8)
 ```
 
+`SkeletonOverrides` sets the same values for one skeleton. An override wins over the theme;
+`cornerRadius` is shorthand for the general radius, and a named radius wins over it. Nil inherits
+the theme. Precedence runs override, theme, default.
+
+```swift
+let skeleton = orderCard.skeletonized(overrides: SkeletonOverrides(
+    cardRadius: 0, textCornerRadius: 0, shimmerBandWidthFraction: 0.5
+))
+```
+
 ### Timing
 
 `shimmerDuration` is the time one sweep takes (1.7 s). `shimmerMinRest` is the pause with the band

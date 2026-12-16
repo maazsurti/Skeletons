@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.9.1
+
+Every skeleton setting can now be changed for one call as well as for the app.
+
+**New**
+
+- `skeletonized(overrides:)` takes `SkeletonOverrides`, with optional card, field, text and general radii and shimmer band width. Nil inherits the theme.
+- `SkeletonTheme.applying(_:)` resolves those overrides against a theme. Precedence runs override, theme, default; a named radius wins over `cornerRadius`.
+- `Skeletonized { ... }` takes the same overrides for hand-built elements.
+
+```swift
+let skeleton = orderCard.skeletonized(overrides: SkeletonOverrides(
+    cardRadius: 0, textCornerRadius: 0, shimmerBandWidthFraction: 0.5
+))
+```
+
+**Upgrading**
+
+No code changes needed. Add `overrides:` to a `skeletonized(...)` call to change one skeleton.
+
 ## 1.9.0
 
 Corner shape is one theme setting, with an override for one screen.
