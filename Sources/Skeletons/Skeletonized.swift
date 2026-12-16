@@ -317,6 +317,10 @@ enum Skeletonizer {
     }
 
     private static func isTappableCard(_ control: UIControl) -> Bool {
+        if let button = control as? UIButton {
+            guard button.buttonType == .custom, !hasChrome(button) else { return false }
+            return contentsLeafCount(button) > 1
+        }
         guard nearestSystemClass(type(of: control)) == UIControl.self else { return false }
         return contentsLeafCount(control) > 1
     }
