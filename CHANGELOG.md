@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.9.0
+
+Corner shape is one theme setting, with an override for one screen.
+
+**New**
+
+- `SkeletonTheme.textCornerRadius` sets the corners of text and line bars, including field value lines. Nil keeps the half-type-size radius; zero makes every bar square.
+- `skeletonized(cornerRadius:)` forces the radius of every block that call draws, including corners copied from real views. Nil follows the theme.
+- `SkeletonTheme.shimmerBandWidthFraction` and `shimmerBandMinWidth` set how wide the shimmer band draws. The defaults keep the current band.
+
+```swift
+SkeletonTheme.current = SkeletonTheme(
+    cornerRadius: 0, cardRadius: 0, fieldRadius: 0, textCornerRadius: 0
+)
+let skeleton = orderCard.skeletonized(cornerRadius: 8)
+```
+
+**Upgrading**
+
+No code changes needed. Set `textCornerRadius: 0` for square text bars, and pass `cornerRadius:` to one `skeletonized(...)` call to give it a different shape.
+
 ## 1.8.0
 
 Custom row buttons skeletonize the content they hold.

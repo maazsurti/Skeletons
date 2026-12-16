@@ -98,6 +98,16 @@ width they ask for, so pass `spacing` when they should read as separate bars. Us
 add a preset only when a screen uses it. Blocks placed by hand come last, after the builder: reach
 for a raw `SkeletonView` only where neither the real view's layout nor an element declares the shape.
 
+## Corner radius
+
+Set `cornerRadius`, `cardRadius`, `fieldRadius` and `textCornerRadius` on one theme so every
+skeleton in the app shares the app's corners. A nil `textCornerRadius` rounds a text bar to half
+its type size; zero makes it square.
+
+Pass `cornerRadius:` to `skeletonized(...)` when one screen needs a different radius. It
+overrides every block that walk draws, including corners copied from real views; nil keeps the
+theme and a real view's own corners. Hand-built elements keep their stated `.radius(_:)`.
+
 ## When a skeleton appears
 
 - **First paint only.** A screen that can draw itself from local state or defaults renders them and

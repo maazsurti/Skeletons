@@ -242,6 +242,26 @@ radius and padding from the same theme.
 
 ![A feed on a custom theme: navy blocks with a pale blue band](Docs/Media/custom-colors.png)
 
+### Corner radius
+
+Set `cornerRadius`, `cardRadius`, `fieldRadius` and `textCornerRadius` together to give every
+skeleton the same corners. A nil `textCornerRadius` rounds a text bar to half its type size; zero
+makes it square.
+
+```swift
+SkeletonTheme.current = SkeletonTheme(
+    cornerRadius: 0, cardRadius: 0, fieldRadius: 0, textCornerRadius: 0
+)
+```
+
+`skeletonized(cornerRadius:)` forces the radius of every block one call draws: text bars, field
+value lines, and corners copied from real views. Nil follows the theme. Hand-built
+`SkeletonLayout` elements keep their stated `.radius(_:)`.
+
+```swift
+let skeleton = orderCard.skeletonized(cornerRadius: 8)
+```
+
 ### Timing
 
 `shimmerDuration` is the time one sweep takes (1.7 s). `shimmerMinRest` is the pause with the band
@@ -250,6 +270,13 @@ off screen between sweeps (0.25 s). `shimmerStagger` sets how far apart neighbou
 
 ```swift
 SkeletonTheme.current = SkeletonTheme(shimmerDuration: 2.0, shimmerMinRest: 0.4)
+```
+
+`shimmerBandWidthFraction` is the share of the window the band covers, 0.35 by default.
+`shimmerBandMinWidth` keeps the band at least 80 points wide on a narrow window.
+
+```swift
+SkeletonTheme.current = SkeletonTheme(shimmerBandWidthFraction: 0.5, shimmerBandMinWidth: 100)
 ```
 
 ### One line across the screen
