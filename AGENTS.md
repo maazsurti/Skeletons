@@ -55,8 +55,9 @@ Sample models come from a `SkeletonSampling` conformance kept beside the model, 
 `skeletonSamples(_:)`; they never build sample values inline.
 
 - Labels and buttons are fetched content as far as the walk knows: without a list they become blocks.
-  Keep the screen's own copy — titles, headings, field labels, chips, action buttons — with
-  `keeping:` or `.static`.
+  A custom button with no background, border or shadow and more than one content view skeletonizes
+  those views instead. Keep the screen's own copy — titles, headings, field labels, chips, action
+  buttons — with `keeping:` or `.static`.
 - Never keep a value the response fills. A kept total shows sample money.
 - Restrict the walk with `only:` when one section reloads, `keeping:` for the screen's own copy and
   controls, and `ignoring:` for a piece that keeps its space and shows nothing.

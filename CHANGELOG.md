@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.8.0
+
+Custom row buttons skeletonize the content they hold.
+
+**Fixed**
+
+- A custom `UIButton` with no background, border or shadow and more than one content view skeletonizes each view inside it, as a plain `UIControl` row does. Standard buttons, switches, sliders and other controls remain one block.
+
+**Upgrading**
+
+No code changes needed.
+
 ## 1.7.0
 
 Where a window-wide wave starts is a theme setting.

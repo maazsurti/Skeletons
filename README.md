@@ -148,6 +148,7 @@ let skeleton = OrderListView(orders: OrderSummary.skeletonSamples(3)).skeletoniz
 - A label becomes a bar at its width and line height. Several lines become one block.
 - An image view becomes a block at its corner radius.
 - A button, switch or slider becomes one block.
+- A custom button with no background, border or shadow and more than one content view skeletonizes those views instead.
 - A text field keeps its surface, border and corners. Only its value line shimmers.
 - A search field stays real.
 - A view with a background, border or shadow becomes one block. If it holds more than one item and
