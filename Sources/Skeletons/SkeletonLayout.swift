@@ -339,7 +339,7 @@ public struct SkeletonLine: SkeletonElement {
             height: style.lineHeight,
             width: width,
             widthFraction: widthFraction,
-            radius: radius ?? style.lineRadius
+            radius: radius ?? SkeletonTheme.current.textCornerRadius ?? style.lineRadius
         )
     }
 
@@ -348,7 +348,7 @@ public struct SkeletonLine: SkeletonElement {
             height: style.lineHeight,
             width: width,
             widthFraction: widthFraction,
-            radius: radius ?? style.lineRadius
+            radius: radius ?? SkeletonTheme.current.textCornerRadius ?? style.lineRadius
         )
     }
 }

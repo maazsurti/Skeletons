@@ -404,9 +404,10 @@ public final class SkeletonView: UIView {
 
     // MARK: - Drawing
 
-    private var bandWidth: CGFloat {
+    var bandWidth: CGFloat {
         let windowWidth = window?.bounds.width ?? bounds.width
-        return max(windowWidth * 0.35, 80)
+        let theme = SkeletonTheme.current
+        return max(windowWidth * theme.shimmerBandWidthFraction, theme.shimmerBandMinWidth)
     }
 
     /// The stripe's own width, which is the band's thickness measured square to its slant. Keeping

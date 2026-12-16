@@ -13,6 +13,10 @@ public struct SkeletonTheme {
     /// The corner radius a block uses when it does not name its own.
     public var cornerRadius: CGFloat
 
+    /// The corner radius text and line bars use. Nil rounds a bar to half its type size or line
+    /// height, as text reads; a stated value, including zero, is used as-is.
+    public var textCornerRadius: CGFloat?
+
     /// How long one sweep takes, in seconds.
     public var shimmerDuration: TimeInterval
 
@@ -35,6 +39,13 @@ public struct SkeletonTheme {
     /// Where each pass of a `.window` wave starts. `.component` alignment always starts at the
     /// component it sweeps.
     public var shimmerOrigin: SkeletonShimmerOrigin
+
+    /// The share of the window's width the shimmer band covers. The band never gets narrower than
+    /// `shimmerBandMinWidth`.
+    public var shimmerBandWidthFraction: CGFloat
+
+    /// The band's width in points when the window is too narrow for `shimmerBandWidthFraction`.
+    public var shimmerBandMinWidth: CGFloat
 
     /// The stripe's tangent: how much of its `shimmerAngle` it gains across for each point down.
     var shimmerTangent: CGFloat {
@@ -95,12 +106,15 @@ public struct SkeletonTheme {
         base: UIColor = SkeletonTheme.defaultBase,
         highlight: UIColor = SkeletonTheme.defaultHighlight,
         cornerRadius: CGFloat = 8,
+        textCornerRadius: CGFloat? = nil,
         shimmerDuration: TimeInterval = 1.7,
         shimmerStagger: TimeInterval = 0.10,
         shimmerMinRest: TimeInterval = 0.25,
         shimmerAlignment: SkeletonShimmerAlignment = .component,
         shimmerOrigin: SkeletonShimmerOrigin = .firstBlock,
         shimmerAngle: CGFloat = 20,
+        shimmerBandWidthFraction: CGFloat = 0.35,
+        shimmerBandMinWidth: CGFloat = 80,
         loadingText: String = "Loading",
         isRightToLeft: @escaping () -> Bool = {
             UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft
@@ -120,12 +134,15 @@ public struct SkeletonTheme {
         self.base = base
         self.highlight = highlight
         self.cornerRadius = cornerRadius
+        self.textCornerRadius = textCornerRadius
         self.shimmerDuration = shimmerDuration
         self.shimmerStagger = shimmerStagger
         self.shimmerMinRest = shimmerMinRest
         self.shimmerAlignment = shimmerAlignment
         self.shimmerOrigin = shimmerOrigin
         self.angle = min(max(shimmerAngle, -Self.maxShimmerAngle), Self.maxShimmerAngle)
+        self.shimmerBandWidthFraction = shimmerBandWidthFraction
+        self.shimmerBandMinWidth = shimmerBandMinWidth
         self.loadingText = loadingText
         self.isRightToLeft = isRightToLeft
         self.spacing = spacing

@@ -256,7 +256,9 @@ final class SkeletonFieldChrome: UIView {
         ])
 
         let lineHeight = theme.lineHeight(theme.fieldTextFont.pointSize)
-        let line = SkeletonView.line(height: lineHeight, radius: lineHeight / 2)
+        let line = SkeletonView.line(
+            height: lineHeight, radius: theme.textCornerRadius ?? lineHeight / 2
+        )
         valueLine = line
 
         var valueArea = textArea
