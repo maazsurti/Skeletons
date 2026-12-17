@@ -449,15 +449,19 @@ public final class SkeletonView: UIView {
     }
 
     private func paintHighlight() {
-        let colour = SkeletonTheme.current.highlight.resolvedColor(with: traitCollection)
+        let colour = resolvedTheme.highlight.resolvedColor(with: traitCollection)
+        let alpha = colour.cgColor.alpha
+        func stop(_ intensity: CGFloat) -> CGColor {
+            colour.withAlphaComponent(intensity * alpha).cgColor
+        }
         band.colors = [
-            colour.withAlphaComponent(0).cgColor,
-            colour.withAlphaComponent(0.11).cgColor,
-            colour.withAlphaComponent(0.42).cgColor,
-            colour.withAlphaComponent(0.9).cgColor,
-            colour.withAlphaComponent(0.42).cgColor,
-            colour.withAlphaComponent(0.11).cgColor,
-            colour.withAlphaComponent(0).cgColor,
+            stop(0),
+            stop(0.11),
+            stop(0.42),
+            stop(0.9),
+            stop(0.42),
+            stop(0.11),
+            stop(0),
         ]
         band.locations = [0, 0.14, 0.3, 0.5, 0.7, 0.86, 1]
         band.startPoint = CGPoint(x: 0, y: 0.5)

@@ -240,4 +240,43 @@ struct SkeletonShimmerTests {
         #expect(pulse.repeatCount > 1_000)
         #expect(pulse.autoreverses)
     }
+
+    /// A window-wide band crosses a tall hero and a short bar with the same horizontal thickness,
+    /// and both blocks keep the theme's lean.
+    @Test func windowBandsHaveEqualThicknessAtDifferentHeights() throws {
+        try #require(!UIAccessibility.isReduceMotionEnabled)
+
+        let original = SkeletonTheme.current
+        SkeletonTheme.current = SkeletonTheme(shimmerAlignment: .window, shimmerAngle: 20)
+        defer { SkeletonTheme.current = original }
+
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 800))
+        let hero = SkeletonView.block(height: 260)
+        let bar = SkeletonView.block(height: 12)
+        for (block, top) in [(hero, CGFloat(20)), (bar, CGFloat(320))] {
+            block.translatesAutoresizingMaskIntoConstraints = false
+            window.addSubview(block)
+            NSLayoutConstraint.activate([
+                block.topAnchor.constraint(equalTo: window.topAnchor, constant: top),
+                block.leadingAnchor.constraint(equalTo: window.leadingAnchor, constant: 20),
+                block.widthAnchor.constraint(equalToConstant: 300),
+            ])
+        }
+        window.layoutIfNeeded()
+
+        let cosine = cos(20 * CGFloat.pi / 180)
+        let sine = sin(20 * CGFloat.pi / 180)
+        var widths: [CGFloat] = []
+        for block in [hero, bar] {
+            let container = try #require(block.subviews.first?.layer.sublayers?.first)
+            let stripe = try #require(container.sublayers?.first)
+            #expect(abs(stripe.transform.m11 - cosine) < 0.000_001)
+            #expect(abs(stripe.transform.m12 - sine) < 0.000_001)
+            // A stripe leaning by the angle crosses a horizontal line over its local width divided
+            // by the cosine, so a tall block and a short one show the same band width.
+            widths.append(stripe.bounds.width / cosine)
+        }
+        #expect(abs(widths[0] - widths[1]) < 0.000_001)
+        #expect(abs(widths[0] - 140.7) < 0.000_001)
+    }
 }

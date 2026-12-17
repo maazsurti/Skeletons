@@ -36,4 +36,31 @@ struct SkeletonThemeTests {
         #expect(SkeletonTheme.current.isRightToLeft() == true)
         #expect(SkeletonTheme.current.shimmerDuration == 1.7)
     }
+
+    // A block built for one call draws that call's highlight, and a translucent token keeps its
+    // alpha at the band's peak.
+    @Test func aBlocksThemeSetsItsHighlightAndKeepsItsAlpha() throws {
+        let original = SkeletonTheme.current
+        SkeletonTheme.current = SkeletonTheme(highlight: .blue)
+        defer { SkeletonTheme.current = original }
+
+        let theme = SkeletonTheme(highlight: UIColor.red.withAlphaComponent(0.5))
+        let block = SkeletonView(theme: theme)
+        let stripe = try #require(
+            block.subviews.first?.layer.sublayers?.first?.sublayers?.first as? CAGradientLayer
+        )
+        let stops = try #require(stripe.colors as? [CGColor])
+        #expect(stops.count == 7)
+        #expect(abs(stops[3].alpha - 0.45) < 0.000_001)
+        #expect(abs(stops[1].alpha - 0.055) < 0.000_001)
+        #expect(stops[0].alpha == 0)
+
+        let peak = try #require(
+            stops[3].converted(to: CGColorSpaceCreateDeviceRGB(), intent: .defaultIntent, options: nil)
+        )
+        let components = try #require(peak.components)
+        #expect(abs(components[0] - 1) < 0.000_001)
+        #expect(components[1] < 0.000_001)
+        #expect(components[2] < 0.000_001)
+    }
 }
