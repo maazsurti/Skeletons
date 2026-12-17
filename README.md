@@ -237,7 +237,7 @@ SkeletonTheme.current = SkeletonTheme(
 ```
 
 `base` and `highlight` are the block and band colours; both defaults follow light and dark mode.
-A translucent `highlight` keeps its alpha: the band's brightest point reaches 0.9 times that alpha.
+A translucent `highlight` keeps its alpha: the band's brightest point reaches 0.9 times that alpha. The band holds its bright centre across the middle of its width and fades softly into the block.
 A skeleton built with its own theme uses that theme's highlight even when `SkeletonTheme.current` differs.
 `cornerRadius` defaults to 8. A loading field takes its surface, border, text colour, font, height,
 radius and padding from the same theme.

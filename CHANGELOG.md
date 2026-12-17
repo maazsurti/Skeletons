@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.3
+
+Shimmer bands keep a broader bright centre and fade softly into each block.
+
+**Fixed**
+
+- The highlight gradient spreads its bright centre across the middle of the band instead of drawing a narrow streak.
+- Both edges of the band ease into the block's base colour with a gentler falloff.
+
+**Upgrading**
+
+No code changes needed.
+
 ## 1.9.2
 
 Shimmer bands use each skeleton's own highlight colour without losing its alpha.
