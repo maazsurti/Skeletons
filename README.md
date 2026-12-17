@@ -237,6 +237,8 @@ SkeletonTheme.current = SkeletonTheme(
 ```
 
 `base` and `highlight` are the block and band colours; both defaults follow light and dark mode.
+A translucent `highlight` keeps its alpha: the band's brightest point reaches 0.9 times that alpha.
+A skeleton built with its own theme uses that theme's highlight even when `SkeletonTheme.current` differs.
 `cornerRadius` defaults to 8. A loading field takes its surface, border, text colour, font, height,
 radius and padding from the same theme.
 
@@ -296,6 +298,8 @@ By default each card or section sweeps on its own, a little after the one above 
 sections and separate skeletons as a single continuous stripe. Each wave starts with the band at the
 first block it reaches, so a skeleton low on the screen shimmers as soon as it shows. Set
 `shimmerOrigin: .windowEdge` to start every wave at the window's corner instead.
+Every block draws the band at the same horizontal width, from a tall hero to a short bar. Taller
+blocks show a longer diagonal run of that band.
 
 ```swift
 SkeletonTheme.current = SkeletonTheme(shimmerAlignment: .window)
@@ -307,7 +311,9 @@ SkeletonTheme.current = SkeletonTheme(shimmerAlignment: .window)
 
 `shimmerAngle` leans the stripe, in degrees from vertical. `0` draws an upright band, `20` is the
 default, `45` is a steep diagonal, and a negative value leans the other way. Anything past 80° either
-side is capped at 80°. Right-to-left layouts mirror it, whichever angle you set.
+side is capped at 80°. Right-to-left layouts mirror it, whichever angle you set. In `.window`
+alignment every block keeps this lean, and the band's width stays the same as the block's height
+changes.
 
 ```swift
 SkeletonTheme.current = SkeletonTheme(shimmerAngle: 30)

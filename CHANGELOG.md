@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.2
+
+Shimmer bands use each skeleton's own highlight colour without losing its alpha.
+
+**Fixed**
+
+- A translucent `highlight` keeps its alpha: the band's peak reaches 0.9 times the colour's alpha instead of 0.9.
+- A skeleton built with its own theme draws that theme's highlight, even when `SkeletonTheme.current` differs.
+
+**Upgrading**
+
+No code changes needed.
+
 ## 1.9.1
 
 Every skeleton setting can now be changed for one call as well as for the app.
