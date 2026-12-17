@@ -279,4 +279,32 @@ struct SkeletonShimmerTests {
         #expect(abs(widths[0] - widths[1]) < 0.000_001)
         #expect(abs(widths[0] - 140.7) < 0.000_001)
     }
+
+    @Test func bandGradientHasABroadSoftShoulder() throws {
+        let block = SkeletonView(theme: SkeletonTheme(highlight: .white))
+        let stripe = try #require(
+            block.subviews.first?.layer.sublayers?.first?.sublayers?.first as? CAGradientLayer
+        )
+        let locations = try #require(stripe.locations as? [NSNumber])
+        let colors = try #require(stripe.colors as? [CGColor])
+        let alphas = colors.map { $0.alpha }
+        let places = locations.map { CGFloat($0.doubleValue) }
+
+        #expect(locations.count == 11)
+        #expect(alphas.count == 11)
+        #expect(places == [0, 0.10, 0.22, 0.34, 0.44, 0.50, 0.56, 0.66, 0.78, 0.90, 1])
+        #expect(alphas == [0, 0.04, 0.16, 0.46, 0.78, 0.9, 0.78, 0.46, 0.16, 0.04, 0])
+
+        for i in 0..<5 {
+            #expect(abs((places[i] + places[10 - i]) - 1) < 0.000_001)
+            #expect(abs(alphas[i] - alphas[10 - i]) < 0.000_001)
+            #expect(alphas[i] < alphas[i + 1])
+            #expect(alphas[10 - i] < alphas[9 - i])
+        }
+        #expect(alphas[4] >= 0.75)
+        #expect(alphas[5] >= 0.75)
+        #expect(alphas[6] >= 0.75)
+        #expect(alphas[0] == 0)
+        #expect(alphas[10] == 0)
+    }
 }

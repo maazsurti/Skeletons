@@ -456,14 +456,18 @@ public final class SkeletonView: UIView {
         }
         band.colors = [
             stop(0),
-            stop(0.11),
-            stop(0.42),
+            stop(0.04),
+            stop(0.16),
+            stop(0.46),
+            stop(0.78),
             stop(0.9),
-            stop(0.42),
-            stop(0.11),
+            stop(0.78),
+            stop(0.46),
+            stop(0.16),
+            stop(0.04),
             stop(0),
         ]
-        band.locations = [0, 0.14, 0.3, 0.5, 0.7, 0.86, 1]
+        band.locations = [0, 0.10, 0.22, 0.34, 0.44, 0.50, 0.56, 0.66, 0.78, 0.90, 1.0]
         band.startPoint = CGPoint(x: 0, y: 0.5)
         band.endPoint = CGPoint(x: 1, y: 0.5)
     }

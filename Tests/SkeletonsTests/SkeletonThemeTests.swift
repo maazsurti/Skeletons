@@ -50,13 +50,15 @@ struct SkeletonThemeTests {
             block.subviews.first?.layer.sublayers?.first?.sublayers?.first as? CAGradientLayer
         )
         let stops = try #require(stripe.colors as? [CGColor])
-        #expect(stops.count == 7)
-        #expect(abs(stops[3].alpha - 0.45) < 0.000_001)
-        #expect(abs(stops[1].alpha - 0.055) < 0.000_001)
+        #expect(stops.count == 11)
+        #expect(abs(stops[5].alpha - 0.45) < 0.000_001)
+        #expect(abs(stops[1].alpha - 0.02) < 0.000_001)
+        #expect(abs(stops[4].alpha - 0.39) < 0.000_001)
         #expect(stops[0].alpha == 0)
+        #expect(stops[10].alpha == 0)
 
         let peak = try #require(
-            stops[3].converted(to: CGColorSpaceCreateDeviceRGB(), intent: .defaultIntent, options: nil)
+            stops[5].converted(to: CGColorSpaceCreateDeviceRGB(), intent: .defaultIntent, options: nil)
         )
         let components = try #require(peak.components)
         #expect(abs(components[0] - 1) < 0.000_001)
